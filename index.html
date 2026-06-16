@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutorial de Programación en Java | FISEI - UTA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #0D1117;
+    --surface: #161B22;
+    --surface2: #1C2128;
+    --border: #30363D;
+    --blue: #58A6FF;
+    --green: #3FB950;
+    --orange: #D29922;
+    --red: #F85149;
+    --purple: #BC8CFF;
+    --text: #E6EDF3;
+    --muted: #8B949E;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+  .nav-brand {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--green);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-brand::before { content: '❯'; color: var(--blue); }
+  .nav-links { display: flex; gap: 0; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--surface); }
+
+  /* HERO */
+  .hero {
+    padding: 6rem 2rem 5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--green);
+    background: rgba(63,185,80,0.1);
+    border: 1px solid rgba(63,185,80,0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #E6EDF3 0%, #58A6FF 60%, #3FB950 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+  }
+  .terminal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: left;
+    max-width: 540px;
+    margin: 0 auto;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .terminal-bar {
+    display: flex; gap: 6px; margin-bottom: 1rem;
+  }
+  .terminal-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+  }
+  .t-red { background: #FF5F57; }
+  .t-yellow { background: #FFBD2E; }
+  .t-green { background: #28CA41; }
+  .t-cmd { color: var(--green); }
+  .t-out { color: var(--muted); }
+  .t-cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--blue);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    max-width: 800px;
+    margin: 0 auto 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .pb-label { font-size: 12px; color: var(--muted); font-family: var(--mono); flex-shrink:0; }
+  .pb-track {
+    flex: 1; min-width: 200px;
+    height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+  }
+  .pb-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); border-radius: 3px; width: 0%; transition: width 1s ease; }
+  .pb-count { font-family: var(--mono); font-size: 12px; color: var(--blue); flex-shrink:0; }
+
+  /* MAIN CONTENT */
+  main { max-width: 860px; margin: 0 auto; padding: 0 2rem 6rem; }
+
+  /* TOPIC CARD */
+  .topic {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 2.5rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .topic:hover { border-color: #484F58; }
+  .topic-header {
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .topic-icon {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .icon-blue { background: rgba(88,166,255,0.15); }
+  .icon-green { background: rgba(63,185,80,0.15); }
+  .icon-orange { background: rgba(210,153,34,0.15); }
+  .icon-red { background: rgba(248,81,73,0.15); }
+  .icon-purple { background: rgba(188,140,255,0.15); }
+  .topic-meta { flex: 1; }
+  .topic-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .topic-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 2px 0;
+  }
+  .topic-desc { font-size: 13px; color: var(--muted); }
+  .topic-toggle {
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform 0.25s;
+    font-family: var(--mono);
+  }
+  .topic.open .topic-toggle { transform: rotate(90deg); }
+  .topic-body {
+    display: none;
+    padding: 0 1.5rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .topic.open .topic-body { display: block; }
+
+  /* SECTION INSIDE TOPIC */
+  .section-block { margin-top: 1.5rem; }
+  .section-block h3 {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+  .section-block p { color: var(--muted); font-size: 15px; margin-bottom: 0.75rem; }
+  .section-block p strong { color: var(--text); }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #0D1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 1rem 0;
+  }
+  .code-header {
+    background: var(--surface2);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-filename {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .code-filename::before {
+    content: '';
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    background: var(--orange);
+  }
+  .code-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-copy {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .btn-copy:hover { color: var(--text); border-color: #484F58; }
+  .btn-copy.copied { color: var(--green); border-color: var(--green); }
+  .code-link {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--blue);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .code-link:hover { text-decoration: underline; }
+  pre {
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    tab-size: 2;
+  }
+  .kw { color: #FF7B72; }
+  .ty { color: #79C0FF; }
+  .str { color: #A5D6FF; }
+  .cmt { color: #8B949E; font-style: italic; }
+  .num { color: #F2CC60; }
+  .fn { color: #D2A8FF; }
+  .cl { color: #FFA657; }
+
+  /* EXERCISE */
+  .exercise {
+    background: rgba(63,185,80,0.05);
+    border: 1px solid rgba(63,185,80,0.2);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-top: 1rem;
+  }
+  .exercise-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+  .exercise h4 { font-size: 15px; color: var(--text); margin-bottom: 0.5rem; }
+  .exercise p { font-size: 14px; color: var(--muted); }
+  .solution-toggle {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--blue);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-top: 0.75rem;
+    display: block;
+  }
+  .solution-toggle:hover { text-decoration: underline; }
+  .solution { display: none; margin-top: 0.75rem; }
+  .solution.open { display: block; }
+
+  /* CHIPS / TAGS */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.5rem; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .chip-blue { color: var(--blue); border-color: rgba(88,166,255,0.3); background: rgba(88,166,255,0.08); }
+  .chip-green { color: var(--green); border-color: rgba(63,185,80,0.3); background: rgba(63,185,80,0.08); }
+  .chip-orange { color: var(--orange); border-color: rgba(210,153,34,0.3); background: rgba(210,153,34,0.08); }
+
+  /* INFO BOX */
+  .info-box {
+    background: rgba(88,166,255,0.07);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 6px 6px 0;
+    padding: 0.85rem 1rem;
+    margin: 1rem 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .info-box strong { color: var(--blue); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer a { color: var(--blue); text-decoration: none; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media(max-width: 600px) {
+    nav { padding: 0 1rem; }
+    main { padding: 0 1rem 4rem; }
+    .hero { padding: 4rem 1rem 3rem; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-brand">tutorial-java</a>
+  <div class="nav-links">
+    <a href="#ciclos">Ciclos</a>
+    <a href="#metodos">Métodos</a>
+    <a href="#vectores">Vectores</a>
+    <a href="#listas">Listas</a>
+    <a href="#archivos">Archivos</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">FISEI · UTA · Fundamentos de Programación</div>
+  <h1>Tutorial de<br>Programación en Java</h1>
+  <p>Material de estudio para primer semestre. Aprende los conceptos fundamentales con ejemplos practicos y ejercicios resueltos.</p>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="terminal-dot t-red"></div>
+      <div class="terminal-dot t-yellow"></div>
+      <div class="terminal-dot t-green"></div>
+    </div>
+    <div><span class="t-cmd">$</span> <span id="typed-text"></span><span class="t-cursor"></span></div>
+    <div class="t-out" id="typed-out" style="margin-top:6px;opacity:0;transition:opacity 0.5s;"></div>
+  </div>
+</div>
+
+<main>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar">
+    <span class="pb-label">progreso</span>
+    <div class="pb-track"><div class="pb-fill" id="pb-fill"></div></div>
+    <span class="pb-count" id="pb-count">0 / 5 temas</span>
+  </div>
+
+  <!-- TEMA 1: CICLOS -->
+  <div class="topic" id="ciclos" data-topic="1">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <div class="topic-icon icon-blue">🔄</div>
+      <div class="topic-meta">
+        <div class="topic-num">Tema 01</div>
+        <div class="topic-title">Ciclos (Bucles)</div>
+        <div class="topic-desc">for, while y do-while — repite acciones sin escribir codigo repetido</div>
+      </div>
+      <span class="topic-toggle">›</span>
+    </div>
+    <div class="topic-body">
+
+      <div class="section-block">
+        <h3>¿Que son los ciclos?</h3>
+        <p>Un ciclo permite <strong>ejecutar un bloque de codigo varias veces</strong> sin tener que escribirlo una y otra vez. En Java hay 3 tipos principales:</p>
+        <div class="chip-row">
+          <span class="chip chip-blue">for</span>
+          <span class="chip chip-blue">while</span>
+          <span class="chip chip-blue">do-while</span>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h3>Ciclo for — cuando sabes cuantas veces</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-filename">EjemploCiclos.java</span>
+            <div class="code-actions">
+              <a href="https://github.com/TU-USUARIO/tutorial-java/blob/main/src/ciclos/EjemploCiclos.java" target="_blank" class="code-link">↗ ver en GitHub</a>
+              <button class="btn-copy" onclick="copyCode(this)">copiar</button>
+            </div>
+          </div>
+          <pre><span class="kw">public class</span> <span class="cl">EjemploCiclos</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+
+        <span class="cmt">// Imprimir del 1 al 5 con ciclo for</span>
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">5</span>; i++) {
+            System.out.<span class="fn">println</span>(<span class="str">"Numero: "</span> + i);
+        }
+
+        <span class="cmt">// Ciclo while — cuando no sabes cuantas veces</span>
+        <span class="ty">int</span> contador = <span class="num">0</span>;
+        <span class="kw">while</span> (contador &lt; <span class="num">3</span>) {
+            System.out.<span class="fn">println</span>(<span class="str">"Vuelta: "</span> + contador);
+            contador++;
+        }
+
+        <span class="cmt">// Ciclo do-while — ejecuta al menos UNA vez</span>
+        <span class="ty">int</span> x = <span class="num">10</span>;
+        <span class="kw">do</span> {
+            System.out.<span class="fn">println</span>(<span class="str">"Esto siempre se ejecuta"</span>);
+            x++;
+        } <span class="kw">while</span> (x &lt; <span class="num">5</span>); <span class="cmt">// condicion false, pero se ejecuto una vez</span>
+    }
+}</pre>
+        </div>
+
+        <div class="info-box">
+          <strong>Tip:</strong> El ciclo <code>for</code> es perfecto cuando sabes exactamente cuantas repeticiones necesitas. El <code>while</code> cuando dependes de una condicion que puede cambiar.
+        </div>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">✦ Ejercicio práctico</div>
+        <h4>Tabla de multiplicar</h4>
+        <p>Escribe un programa que imprima la tabla de multiplicar del numero 7 del 1 al 10.</p>
+        <button class="solution-toggle" onclick="toggleSolution(this)">▶ ver solución</button>
+        <div class="solution">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">TablaMultiplicar.java</span>
+              <div class="code-actions">
+                <a href="https://github.com/TU-USUARIO/tutorial-java/blob/main/src/ciclos/TablaMultiplicar.java" target="_blank" class="code-link">↗ ver en GitHub</a>
+                <button class="btn-copy" onclick="copyCode(this)">copiar</button>
+              </div>
+            </div>
+            <pre><span class="kw">public class</span> <span class="cl">TablaMultiplicar</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+        <span class="ty">int</span> numero = <span class="num">7</span>;
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">10</span>; i++) {
+            System.out.<span class="fn">println</span>(numero + <span class="str">" x "</span> + i + <span class="str">" = "</span> + (numero * i));
+        }
+    }
+}</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TEMA 2: MÉTODOS -->
+  <div class="topic" id="metodos" data-topic="2">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <div class="topic-icon icon-green">⚡</div>
+      <div class="topic-meta">
+        <div class="topic-num">Tema 02</div>
+        <div class="topic-title">Métodos (Funciones)</div>
+        <div class="topic-desc">bloques de codigo reutilizables — escribe una vez, usa muchas veces</div>
+      </div>
+      <span class="topic-toggle">›</span>
+    </div>
+    <div class="topic-body">
+
+      <div class="section-block">
+        <h3>¿Para que sirven los métodos?</h3>
+        <p>Un metodo es como una <strong>mini-maquina</strong>: le das datos (parametros), hace algo con ellos, y puede devolverte un resultado. Evitan repetir codigo.</p>
+        <div class="chip-row">
+          <span class="chip chip-green">void</span>
+          <span class="chip chip-green">return</span>
+          <span class="chip chip-green">parametros</span>
+          <span class="chip chip-green">sobrecarga</span>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h3>Estructura de un método</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-filename">EjemploMetodos.java</span>
+            <div class="code-actions">
+              <a href="https://github.com/TU-USUARIO/tutorial-java/blob/main/src/metodos/EjemploMetodos.java" target="_blank" class="code-link">↗ ver en GitHub</a>
+              <button class="btn-copy" onclick="copyCode(this)">copiar</button>
+            </div>
+          </div>
+          <pre><span class="kw">public class</span> <span class="cl">EjemploMetodos</span> {
+
+    <span class="cmt">// Metodo void: no devuelve nada</span>
+    <span class="kw">public static void</span> <span class="fn">saludar</span>(<span class="ty">String</span> nombre) {
+        System.out.<span class="fn">println</span>(<span class="str">"Hola, "</span> + nombre + <span class="str">"!"</span>);
+    }
+
+    <span class="cmt">// Metodo con retorno: devuelve la suma</span>
+    <span class="kw">public static int</span> <span class="fn">sumar</span>(<span class="ty">int</span> a, <span class="ty">int</span> b) {
+        <span class="kw">return</span> a + b;
+    }
+
+    <span class="cmt">// Metodo sobrecargado: mismo nombre, distintos parametros</span>
+    <span class="kw">public static double</span> <span class="fn">sumar</span>(<span class="ty">double</span> a, <span class="ty">double</span> b) {
+        <span class="kw">return</span> a + b;
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+        <span class="fn">saludar</span>(<span class="str">"Ismael"</span>);           <span class="cmt">// Hola, Ismael!</span>
+
+        <span class="ty">int</span> resultado = <span class="fn">sumar</span>(<span class="num">3</span>, <span class="num">4</span>);
+        System.out.<span class="fn">println</span>(resultado); <span class="cmt">// 7</span>
+
+        System.out.<span class="fn">println</span>(<span class="fn">sumar</span>(<span class="num">1.5</span>, <span class="num">2.3</span>)); <span class="cmt">// 3.8</span>
+    }
+}</pre>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">✦ Ejercicio práctico</div>
+        <h4>Calculadora simple</h4>
+        <p>Crea metodos para sumar, restar, multiplicar y dividir dos numeros. Llama a cada uno desde el main.</p>
+        <button class="solution-toggle" onclick="toggleSolution(this)">▶ ver solución</button>
+        <div class="solution">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">Calculadora.java</span>
+              <div class="code-actions">
+                <a href="https://github.com/TU-USUARIO/tutorial-java/blob/main/src/metodos/Calculadora.java" target="_blank" class="code-link">↗ ver en GitHub</a>
+                <button class="btn-copy" onclick="copyCode(this)">copiar</button>
+              </div>
+            </div>
+            <pre><span class="kw">public class</span> <span class="cl">Calculadora</span> {
+    <span class="kw">public static double</span> <span class="fn">sumar</span>(<span class="ty">double</span> a, <span class="ty">double</span> b)    { <span class="kw">return</span> a + b; }
+    <span class="kw">public static double</span> <span class="fn">restar</span>(<span class="ty">double</span> a, <span class="ty">double</span> b)   { <span class="kw">return</span> a - b; }
+    <span class="kw">public static double</span> <span class="fn">multiplicar</span>(<span class="ty">double</span> a, <span class="ty">double</span> b) { <span class="kw">return</span> a * b; }
+
+    <span class="kw">public static double</span> <span class="fn">dividir</span>(<span class="ty">double</span> a, <span class="ty">double</span> b) {
+        <span class="kw">if</span> (b == <span class="num">0</span>) {
+            System.out.<span class="fn">println</span>(<span class="str">"Error: no se puede dividir entre 0"</span>);
+            <span class="kw">return</span> <span class="num">0</span>;
+        }
+        <span class="kw">return</span> a / b;
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+        System.out.<span class="fn">println</span>(<span class="fn">sumar</span>(<span class="num">10</span>, <span class="num">5</span>));       <span class="cmt">// 15.0</span>
+        System.out.<span class="fn">println</span>(<span class="fn">restar</span>(<span class="num">10</span>, <span class="num">5</span>));      <span class="cmt">// 5.0</span>
+        System.out.<span class="fn">println</span>(<span class="fn">multiplicar</span>(<span class="num">4</span>, <span class="num">3</span>));  <span class="cmt">// 12.0</span>
+        System.out.<span class="fn">println</span>(<span class="fn">dividir</span>(<span class="num">15</span>, <span class="num">3</span>));    <span class="cmt">// 5.0</span>
+    }
+}</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TEMA 3: VECTORES Y MATRICES -->
+  <div class="topic" id="vectores" data-topic="3">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <div class="topic-icon icon-orange">📦</div>
+      <div class="topic-meta">
+        <div class="topic-num">Tema 03</div>
+        <div class="topic-title">Vectores y Matrices</div>
+        <div class="topic-desc">arreglos de datos — como una fila o tabla de cosas del mismo tipo</div>
+      </div>
+      <span class="topic-toggle">›</span>
+    </div>
+    <div class="topic-body">
+
+      <div class="section-block">
+        <h3>¿Que es un vector (array)?</h3>
+        <p>Un vector es una <strong>coleccion de datos del mismo tipo</strong> con un tamaño fijo. Una matriz es simplemente un vector de vectores (tabla 2D).</p>
+      </div>
+
+      <div class="section-block">
+        <h3>Vectores y matrices en Java</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-filename">EjemploArreglos.java</span>
+            <div class="code-actions">
+              <a href="https://github.com/TU-USUARIO/tutorial-java/blob/main/src/arreglos/EjemploArreglos.java" target="_blank" class="code-link">↗ ver en GitHub</a>
+              <button class="btn-copy" onclick="copyCode(this)">copiar</button>
+            </div>
+          </div>
+          <pre><span class="kw">public class</span> <span class="cl">EjemploArreglos</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+
+        <span class="cmt">// VECTOR — array unidimensional</span>
+        <span class="ty">int</span>[] notas = {<span class="num">8</span>, <span class="num">9</span>, <span class="num">7</span>, <span class="num">10</span>, <span class="num">6</span>};
+
+        <span class="cmt">// Recorrer con for-each</span>
+        <span class="kw">for</span> (<span class="ty">int</span> nota : notas) {
+            System.out.<span class="fn">println</span>(<span class="str">"Nota: "</span> + nota);
+        }
+
+        <span class="cmt">// Calcular promedio</span>
+        <span class="ty">double</span> suma = <span class="num">0</span>;
+        <span class="kw">for</span> (<span class="ty">int</span> n : notas) suma += n;
+        System.out.<span class="fn">println</span>(<span class="str">"Promedio: "</span> + (suma / notas.length));
+
+        <span class="cmt">// MATRIZ — array bidimensional (3 filas x 3 columnas)</span>
+        <span class="ty">int</span>[][] tabla = {
+            {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>},
+            {<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>},
+            {<span class="num">7</span>, <span class="num">8</span>, <span class="num">9</span>}
+        };
+
+        <span class="cmt">// Recorrer la matriz</span>
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">0</span>; i &lt; tabla.length; i++) {
+            <span class="kw">for</span> (<span class="ty">int</span> j = <span class="num">0</span>; j &lt; tabla[i].length; j++) {
+                System.out.<span class="fn">print</span>(tabla[i][j] + <span class="str">"\t"</span>);
+            }
+            System.out.<span class="fn">println</span>();
+        }
+    }
+}</pre>
+        </div>
+
+        <div class="info-box">
+          <strong>Recuerda:</strong> Los indices en Java empiezan en <code>0</code>, no en 1. Si un array tiene 5 elementos, el ultimo esta en la posicion <code>[4]</code>.
+        </div>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">✦ Ejercicio práctico</div>
+        <h4>Mayor y menor de un vector</h4>
+        <p>Dado un arreglo de 6 numeros enteros, encuentra e imprime el numero mayor y el menor.</p>
+        <button class="solution-toggle" onclick="toggleSolution(this)">▶ ver solución</button>
+        <div class="solution">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">MayorMenor.java</span>
+              <div class="code-actions">
+                <a href="https://github.com/TU-USUARIO/tutorial-java/blob/main/src/arreglos/MayorMenor.java" target="_blank" class="code-link">↗ ver en GitHub</a>
+                <button class="btn-copy" onclick="copyCode(this)">copiar</button>
+              </div>
+            </div>
+            <pre><span class="kw">public class</span> <span class="cl">MayorMenor</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+        <span class="ty">int</span>[] numeros = {<span class="num">15</span>, <span class="num">3</span>, <span class="num">42</span>, <span class="num">8</span>, <span class="num">27</span>, <span class="num">1</span>};
+
+        <span class="ty">int</span> mayor = numeros[<span class="num">0</span>];
+        <span class="ty">int</span> menor = numeros[<span class="num">0</span>];
+
+        <span class="kw">for</span> (<span class="ty">int</span> n : numeros) {
+            <span class="kw">if</span> (n > mayor) mayor = n;
+            <span class="kw">if</span> (n &lt; menor) menor = n;
+        }
+
+        System.out.<span class="fn">println</span>(<span class="str">"Mayor: "</span> + mayor); <span class="cmt">// 42</span>
+        System.out.<span class="fn">println</span>(<span class="str">"Menor: "</span> + menor); <span class="cmt">// 1</span>
+    }
+}</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TEMA 4: LISTAS -->
+  <div class="topic" id="listas" data-topic="4">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <div class="topic-icon icon-purple">📋</div>
+      <div class="topic-meta">
+        <div class="topic-num">Tema 04</div>
+        <div class="topic-title">Listas</div>
+        <div class="topic-desc">ArrayList y LinkedList — como un array pero dinamico, crece y encoge</div>
+      </div>
+      <span class="topic-toggle">›</span>
+    </div>
+    <div class="topic-body">
+
+      <div class="section-block">
+        <h3>¿Por que usar listas?</h3>
+        <p>A diferencia de los arrays, las listas <strong>no tienen tamaño fijo</strong>. Puedes agregar y eliminar elementos cuando quieras. Son parte de las colecciones de Java.</p>
+        <div class="chip-row">
+          <span class="chip chip-blue">ArrayList</span>
+          <span class="chip chip-blue">add()</span>
+          <span class="chip chip-blue">remove()</span>
+          <span class="chip chip-blue">get()</span>
+          <span class="chip chip-blue">size()</span>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h3>ArrayList — la lista mas usada</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-filename">EjemploListas.java</span>
+            <div class="code-actions">
+              <a href="https://github.com/TU-USUARIO/tutorial-java/blob/main/src/listas/EjemploListas.java" target="_blank" class="code-link">↗ ver en GitHub</a>
+              <button class="btn-copy" onclick="copyCode(this)">copiar</button>
+            </div>
+          </div>
+          <pre><span class="kw">import</span> java.util.ArrayList;
+
+<span class="kw">public class</span> <span class="cl">EjemploListas</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+
+        <span class="cmt">// Crear una lista de Strings</span>
+        ArrayList&lt;<span class="ty">String</span>&gt; frutas = <span class="kw">new</span> ArrayList&lt;&gt;();
+
+        <span class="cmt">// Agregar elementos</span>
+        frutas.<span class="fn">add</span>(<span class="str">"Manzana"</span>);
+        frutas.<span class="fn">add</span>(<span class="str">"Banana"</span>);
+        frutas.<span class="fn">add</span>(<span class="str">"Naranja"</span>);
+
+        <span class="cmt">// Ver cuantos hay</span>
+        System.out.<span class="fn">println</span>(<span class="str">"Total: "</span> + frutas.<span class="fn">size</span>()); <span class="cmt">// 3</span>
+
+        <span class="cmt">// Obtener por indice</span>
+        System.out.<span class="fn">println</span>(frutas.<span class="fn">get</span>(<span class="num">0</span>)); <span class="cmt">// Manzana</span>
+
+        <span class="cmt">// Eliminar un elemento</span>
+        frutas.<span class="fn">remove</span>(<span class="str">"Banana"</span>);
+
+        <span class="cmt">// Recorrer con for-each</span>
+        <span class="kw">for</span> (<span class="ty">String</span> fruta : frutas) {
+            System.out.<span class="fn">println</span>(<span class="str">"Fruta: "</span> + fruta);
+        }
+
+        <span class="cmt">// Verificar si existe</span>
+        System.out.<span class="fn">println</span>(frutas.<span class="fn">contains</span>(<span class="str">"Naranja"</span>)); <span class="cmt">// true</span>
+    }
+}</pre>
+        </div>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">✦ Ejercicio práctico</div>
+        <h4>Lista de estudiantes</h4>
+        <p>Crea una lista de nombres de estudiantes, agrega 4, elimina el tercero e imprime los que quedan.</p>
+        <button class="solution-toggle" onclick="toggleSolution(this)">▶ ver solución</button>
+        <div class="solution">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">ListaEstudiantes.java</span>
+              <div class="code-actions">
+                <a href="https://github.com/TU-USUARIO/tutorial-java/blob/main/src/listas/ListaEstudiantes.java" target="_blank" class="code-link">↗ ver en GitHub</a>
+                <button class="btn-copy" onclick="copyCode(this)">copiar</button>
+              </div>
+            </div>
+            <pre><span class="kw">import</span> java.util.ArrayList;
+
+<span class="kw">public class</span> <span class="cl">ListaEstudiantes</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+        ArrayList&lt;<span class="ty">String</span>&gt; estudiantes = <span class="kw">new</span> ArrayList&lt;&gt;();
+
+        estudiantes.<span class="fn">add</span>(<span class="str">"Ana"</span>);
+        estudiantes.<span class="fn">add</span>(<span class="str">"Carlos"</span>);
+        estudiantes.<span class="fn">add</span>(<span class="str">"Diego"</span>);  <span class="cmt">// este se elimina (indice 2)</span>
+        estudiantes.<span class="fn">add</span>(<span class="str">"Elena"</span>);
+
+        estudiantes.<span class="fn">remove</span>(<span class="num">2</span>); <span class="cmt">// eliminar por indice</span>
+
+        System.out.<span class="fn">println</span>(<span class="str">"Estudiantes restantes:"</span>);
+        <span class="kw">for</span> (<span class="ty">String</span> e : estudiantes) {
+            System.out.<span class="fn">println</span>(<span class="str">"- "</span> + e);
+        }
+        <span class="cmt">// Ana, Carlos, Elena</span>
+    }
+}</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TEMA 5: ARCHIVOS -->
+  <div class="topic" id="archivos" data-topic="5">
+    <div class="topic-header" onclick="toggleTopic(this)">
+      <div class="topic-icon icon-red">💾</div>
+      <div class="topic-meta">
+        <div class="topic-num">Tema 05</div>
+        <div class="topic-title">Manejo de Archivos</div>
+        <div class="topic-desc">leer y escribir archivos .txt — guardar datos que persisten cuando el programa cierra</div>
+      </div>
+      <span class="topic-toggle">›</span>
+    </div>
+    <div class="topic-body">
+
+      <div class="section-block">
+        <h3>¿Por que manejar archivos?</h3>
+        <p>Todo lo que guardas en variables <strong>se borra cuando el programa termina</strong>. Los archivos permiten persistir datos. Java usa <code>FileWriter</code> para escribir y <code>BufferedReader</code> para leer.</p>
+        <div class="chip-row">
+          <span class="chip chip-orange">FileWriter</span>
+          <span class="chip chip-orange">BufferedReader</span>
+          <span class="chip chip-orange">FileReader</span>
+          <span class="chip chip-orange">try-catch</span>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h3>Escribir y leer un archivo</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-filename">ManejoArchivos.java</span>
+            <div class="code-actions">
+              <a href="https://github.com/TU-USUARIO/tutorial-java/blob/main/src/archivos/ManejoArchivos.java" target="_blank" class="code-link">↗ ver en GitHub</a>
+              <button class="btn-copy" onclick="copyCode(this)">copiar</button>
+            </div>
+          </div>
+          <pre><span class="kw">import</span> java.io.*;
+
+<span class="kw">public class</span> <span class="cl">ManejoArchivos</span> {
+
+    <span class="cmt">// Metodo para escribir en un archivo</span>
+    <span class="kw">public static void</span> <span class="fn">escribir</span>(<span class="ty">String</span> nombre, <span class="ty">String</span> contenido) {
+        <span class="kw">try</span> {
+            <span class="ty">FileWriter</span> fw = <span class="kw">new</span> <span class="fn">FileWriter</span>(nombre);
+            fw.<span class="fn">write</span>(contenido);
+            fw.<span class="fn">close</span>();
+            System.out.<span class="fn">println</span>(<span class="str">"Archivo guardado correctamente."</span>);
+        } <span class="kw">catch</span> (<span class="ty">IOException</span> e) {
+            System.out.<span class="fn">println</span>(<span class="str">"Error al escribir: "</span> + e.<span class="fn">getMessage</span>());
+        }
+    }
+
+    <span class="cmt">// Metodo para leer un archivo linea por linea</span>
+    <span class="kw">public static void</span> <span class="fn">leer</span>(<span class="ty">String</span> nombre) {
+        <span class="kw">try</span> {
+            <span class="ty">BufferedReader</span> br = <span class="kw">new</span> <span class="fn">BufferedReader</span>(<span class="kw">new</span> <span class="fn">FileReader</span>(nombre));
+            <span class="ty">String</span> linea;
+            <span class="kw">while</span> ((linea = br.<span class="fn">readLine</span>()) != <span class="kw">null</span>) {
+                System.out.<span class="fn">println</span>(linea);
+            }
+            br.<span class="fn">close</span>();
+        } <span class="kw">catch</span> (<span class="ty">IOException</span> e) {
+            System.out.<span class="fn">println</span>(<span class="str">"Error al leer: "</span> + e.<span class="fn">getMessage</span>());
+        }
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+        <span class="fn">escribir</span>(<span class="str">"datos.txt"</span>, <span class="str">"Hola desde Java!\nSegunda linea."</span>);
+        <span class="fn">leer</span>(<span class="str">"datos.txt"</span>);
+    }
+}</pre>
+        </div>
+
+        <div class="info-box">
+          <strong>Importante:</strong> Siempre usa <code>try-catch</code> con archivos. Si el archivo no existe o no tienes permisos, Java lanzara una excepcion <code>IOException</code> que debes manejar.
+        </div>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">✦ Ejercicio práctico</div>
+        <h4>Registro de notas en archivo</h4>
+        <p>Escribe un programa que guarde 3 nombres de estudiantes con sus notas en un archivo .txt y luego las lea e imprima.</p>
+        <button class="solution-toggle" onclick="toggleSolution(this)">▶ ver solución</button>
+        <div class="solution">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">RegistroNotas.java</span>
+              <div class="code-actions">
+                <a href="https://github.com/TU-USUARIO/tutorial-java/blob/main/src/archivos/RegistroNotas.java" target="_blank" class="code-link">↗ ver en GitHub</a>
+                <button class="btn-copy" onclick="copyCode(this)">copiar</button>
+              </div>
+            </div>
+            <pre><span class="kw">import</span> java.io.*;
+
+<span class="kw">public class</span> <span class="cl">RegistroNotas</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+        <span class="ty">String</span>[] nombres = {<span class="str">"Ana"</span>, <span class="str">"Luis"</span>, <span class="str">"Sofia"</span>};
+        <span class="ty">int</span>[]    notas   = {<span class="num">9</span>, <span class="num">7</span>, <span class="num">10</span>};
+
+        <span class="cmt">// Escribir</span>
+        <span class="kw">try</span> {
+            <span class="ty">FileWriter</span> fw = <span class="kw">new</span> <span class="fn">FileWriter</span>(<span class="str">"notas.txt"</span>);
+            <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">0</span>; i &lt; nombres.length; i++) {
+                fw.<span class="fn">write</span>(nombres[i] + <span class="str">" - Nota: "</span> + notas[i] + <span class="str">"\n"</span>);
+            }
+            fw.<span class="fn">close</span>();
+        } <span class="kw">catch</span> (<span class="ty">IOException</span> e) { e.<span class="fn">printStackTrace</span>(); }
+
+        <span class="cmt">// Leer</span>
+        <span class="kw">try</span> {
+            <span class="ty">BufferedReader</span> br = <span class="kw">new</span> <span class="fn">BufferedReader</span>(<span class="kw">new</span> <span class="fn">FileReader</span>(<span class="str">"notas.txt"</span>));
+            <span class="ty">String</span> linea;
+            <span class="kw">while</span> ((linea = br.<span class="fn">readLine</span>()) != <span class="kw">null</span>)
+                System.out.<span class="fn">println</span>(linea);
+            br.<span class="fn">close</span>();
+        } <span class="kw">catch</span> (<span class="ty">IOException</span> e) { e.<span class="fn">printStackTrace</span>(); }
+    }
+}</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>Hecho con ❤️ por <strong>Ismael</strong> · FISEI · Universidad Técnica de Ambato · 2025</p>
+  <p style="margin-top:6px;">
+    <a href="https://github.com/TU-USUARIO/tutorial-java" target="_blank">📁 Repositorio en GitHub</a>
+    &nbsp;·&nbsp;
+    Fundamentos de Programación · Ing. Hernán Naranjo
+  </p>
+</footer>
+
+<script>
+  // Terminal typing animation
+  const phrases = [
+    { cmd: 'javac EjemploCiclos.java', out: '✓ Compilado exitosamente' },
+    { cmd: 'java EjemploCiclos', out: 'Numero: 1, 2, 3, 4, 5 ...' },
+    { cmd: 'git push origin main', out: '✓ Tutorial actualizado' },
+  ];
+  let pi = 0, ci = 0, typing = true;
+  const el = document.getElementById('typed-text');
+  const outEl = document.getElementById('typed-out');
+
+  function typeNext() {
+    const phrase = phrases[pi % phrases.length];
+    if (typing) {
+      if (ci < phrase.cmd.length) {
+        el.textContent += phrase.cmd[ci++];
+        setTimeout(typeNext, 60 + Math.random() * 40);
+      } else {
+        outEl.textContent = phrase.out;
+        outEl.style.opacity = '1';
+        setTimeout(() => {
+          el.textContent = '';
+          outEl.style.opacity = '0';
+          ci = 0; pi++; typing = true;
+          setTimeout(typeNext, 600);
+        }, 2000);
+      }
+    }
+  }
+  setTimeout(typeNext, 800);
+
+  // Topic toggle
+  function toggleTopic(header) {
+    const topic = header.parentElement;
+    const wasOpen = topic.classList.contains('open');
+    topic.classList.toggle('open', !wasOpen);
+    updateProgress();
+  }
+
+  // Progress
+  function updateProgress() {
+    const opened = document.querySelectorAll('.topic.open').length;
+    const total = document.querySelectorAll('.topic').length;
+    const pct = Math.round((opened / total) * 100);
+    document.getElementById('pb-fill').style.width = pct + '%';
+    document.getElementById('pb-count').textContent = opened + ' / ' + total + ' temas';
+  }
+
+  // Solution toggle
+  function toggleSolution(btn) {
+    const sol = btn.nextElementSibling;
+    const open = sol.classList.toggle('open');
+    btn.textContent = open ? '▼ ocultar solución' : '▶ ver solución';
+  }
+
+  // Copy code
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = '✓ copiado';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copiar'; btn.classList.remove('copied'); }, 1800);
+    });
+  }
+</script>
+</body>
+</html>
